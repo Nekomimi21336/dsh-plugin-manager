@@ -65,7 +65,18 @@ if (JSON.stringify(pkg) !== JSON.stringify(JSON.parse(raw))) {
 
 // 3. link it
 if (!args.includes('--no-install')) {
-  const r = spawnSync('pnpm', ['install'], { cwd: profileDir, stdio: 'inherit', shell: true })
-  if (r.status !== 0) { console.error('pnpm install に失敗しました。プロファイルのフォルダで手動実行してください: ' + profileDir); process.exit(2) }
+  // pnpm may not be installed on a fresh PC: fall back to corepack, then to a one-off npx pnpm.
+  const tries = [
+    { probe: ['pnpm', ['--version']], run: ['pnpm', ['install']] },
+    { probe: ['corepack', ['pnpm', '--version']], run: ['corepack', ['pnpm', 'install']] },
+    { probe: ['npx', ['--version']], run: ['npx', ['-y', 'pnpm', 'install']] },
+  ]
+  let ok = false
+  for (const t of tries) {
+    if (spawnSync(t.probe[0], t.probe[1], { shell: true, stdio: 'ignore' }).status !== 0) continue
+    console.log(`> ${t.run[0]} ${t.run[1].join(' ')}`)
+    if (spawnSync(t.run[0], t.run[1], { cwd: profileDir, stdio: 'inherit', shell: true }).status === 0) { ok = true; break }
+  }
+  if (!ok) { console.error('依存のインストールに失敗しました。プロファイルのフォルダで手動実行してください: ' + profileDir + '\n（pnpm が無ければ: npm i -g pnpm の後に pnpm install）'); process.exit(2) }
 }
 console.log('完了。DSH を再起動してください。')
