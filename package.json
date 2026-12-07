@@ -1,0 +1,55 @@
+{
+  "name": "dsh-advanced-module-plugin-switcher",
+  "version": "0.1.0",
+  "description": "A quick plugin switcher above the composer: \"N plugins enabled\" opens a small popup to switch each plugin on or off.",
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "ui",
+    "plugins",
+    "switcher"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0 <0.3.0"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client",
+    "bin",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/plugin.test.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ],
+      "platform": "web"
+    }
+  },
+  "bin": {
+    "dsh-plugin-manager": "bin/install.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nekomimi21336/dsh-plugin-manager.git"
+  }
+}

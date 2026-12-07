@@ -1,0 +1,4 @@
+# dsh bundle patch: mounts the plugin (the work happens in client/client.js).
+- insert:
+    - id: plugin-switcher
+      name: 'dsh-advanced-module-plugin-switcher'
