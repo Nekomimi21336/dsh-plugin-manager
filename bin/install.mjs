@@ -13,13 +13,32 @@ const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d }
 const home = opt('home', process.env.DSH_HOME || path.join(os.homedir(), '.dsh'))
-const profile = opt('profile', 'web')
 const dest = path.resolve(opt('dir', path.join(home, 'plugins', NAME)))
-const profileDir = path.join(home, 'profiles', profile)
+const profilesRoot = path.join(home, 'profiles')
+const found = fs.existsSync(profilesRoot)
+  ? fs.readdirSync(profilesRoot, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'node_modules' && fs.existsSync(path.join(profilesRoot, d.name, 'package.json'))).map((d) => d.name)
+  : []
+let profile = opt('profile', null)
+if (!profile) {
+  if (found.length === 1) profile = found[0]
+  else if (found.includes('web')) profile = 'web'
+  else if (found.length > 1) { console.error(`プロファイルが複数あります: ${found.join(', ')}
+--profile <名前> で選んでください（ブラウザ版は通常 web）。`); process.exit(1) }
+}
+if (!profile) {
+  console.error(`DSH のプロファイルが見つかりません（探した場所: ${profilesRoot}）。
+` +
+    (fs.existsSync(home) ? `${home} はありますが profiles/ の中にプロファイルがありません。
+` : `${home} がありません。DSH を入れたユーザーで実行しているか確認してください。
+`) +
+    'DSH を一度起動（例: dsh web）してプロファイルを作ってから再実行するか、--home <~/.dsh の場所> を指定してください。')
+  process.exit(1)
+}
+const profileDir = path.join(profilesRoot, profile)
 const pkgPath = path.join(profileDir, 'package.json')
-
+console.log(`プロファイル: ${profile}`)
 if (!fs.existsSync(pkgPath)) {
-  console.error(`DSH のプロファイルが見つかりません: ${pkgPath}\n一度 DSH を起動してプロファイルを作ってから、もう一度実行してください（--profile / --home で場所を指定できます）。`)
+  console.error(`プロファイル "${profile}" がありません。使えるもの: ${found.join(', ') || '(なし)'}`)
   process.exit(1)
 }
 
